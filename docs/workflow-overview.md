@@ -17,7 +17,7 @@ requires expression matrices. Align RNA cell IDs with the merged SNV matrix's
    - `prismsnv snv2barcode`: build per-sample and merged barcode×SNV matrices.
 2. **Step 2: Training**
    - `prismsnv pre_train`: pretrain RNA backbone and prepare aligned finetuning data.
-   - `prismsnv snv_effect`: train SNV perturbation model and export latent-contribution rankings and score outputs.
+   - `prismsnv snv_effect`: train SNV perturbation model on a frozen RNA backbone and export latent-contribution rankings and score outputs.
 
 ## Stage Handoffs (Critical)
 
@@ -31,4 +31,4 @@ requires expression matrices. Align RNA cell IDs with the merged SNV matrix's
 
 - `all_samples_merged_barcode_snv_matrix.h5ad` (from `snv2barcode`, consumed by `snv_effect`)
 - `finetune_aligned.h5ad` (from `pre_train`, auto-loaded by `snv_effect`)
-- `rna_backbone_pretrained.pt` (from `pre_train`, optionally loaded by `snv_effect`)
+- `rna_backbone_pretrained.pt` (from `pre_train`, loaded by `snv_effect` when present in `result_folder`; keep its `.genes.npy` sidecar next to it. The RNA encoder and decoder are frozen during SNV training, so the backbone must be pretrained for meaningful results)

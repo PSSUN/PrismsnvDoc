@@ -139,7 +139,7 @@ Additional notes:
 Downstream usage:
 
 - `finetune_aligned.h5ad` is auto-loaded by `prismsnv snv_effect` from `result_folder`
-- `rna_backbone_pretrained.pt` is used for optional weight transfer in `prismsnv snv_effect`
+- `rna_backbone_pretrained.pt` is loaded by `prismsnv snv_effect` when it is present in `result_folder`; its `.genes.npy` sidecar is required to verify RNA feature order. The transferred encoder and decoder stay frozen during SNV training.
 
 ---
 

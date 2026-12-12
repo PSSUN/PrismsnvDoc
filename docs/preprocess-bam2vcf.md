@@ -6,6 +6,10 @@ It always uses the bundled **VarScan v2.4.6** JAR. The former `--varscan-jar`
 option has been removed and is rejected as an unknown option. Direct invocation
 of `bam2vcf.sh` also locates the bundled JAR relative to the script directory.
 
+The `samtools mpileup` output is streamed directly into VarScan. No
+intermediate `.mpileup` file is written, and the VCF is published only after
+both stages succeed.
+
 ## 1. Command and Arguments
 
 ```bash
@@ -51,9 +55,8 @@ environment. Bundling the JAR does not remove the Java requirement.
 
 1. `samtools view -F 1804 -q 20` filters BAM reads.
 2. `samtools index` creates index for the filtered BAM.
-3. `samtools mpileup -B -q 20 -Q 20` generates pileup.
-4. `VarScan mpileup2snp --min-coverage 8 --min-var-freq 0.01 --min-reads2 3` calls SNVs.
-5. `bedtools intersect -v` removes known RNA editing sites.
+3. `samtools mpileup -B -q 20 -Q 20` is piped directly into `VarScan mpileup2snp --min-coverage 8 --min-var-freq 0.01 --min-reads2 3`, which calls SNVs. The VCF is written to a temporary file and renamed into place only when both stages succeed.
+4. `bedtools intersect -v` removes known RNA editing sites.
 
 ### Threshold Summary
 
@@ -101,9 +104,10 @@ non-`chr*` differences; it does not validate all contigs or stop the run.
 
 - `{sample}.f1804q20.bam`
 - `{sample}.f1804q20.bam.bai`
-- `{sample}.f1804q20.mpileup`
 - `{sample}.f1804q20.vcf`
 - `{sample}.f1804q20.no_rna_editing.vcf` (recommended downstream input)
+
+No `.mpileup` file is produced. A `{sample}.f1804q20.mpileup` file left behind by an older run is not read or updated.
 
 In most workflows, `no_rna_editing.vcf` is used as `samples.<name>.vcf` in the `prismsnv snv2barcode` configuration.
 
@@ -118,6 +122,7 @@ change so that stale results are not reused.
 - Missing or unreadable reference `.fai`
 - An unreadable BAM index, or failure to create a missing index (for example, a read-only BAM directory)
 - Missing Java or an incomplete installation without the bundled JAR
+- A failed mpileup/VarScan pipeline for one BAM: the temporary VCF is removed, that job exits with an error, and the overall run reports a failure
 - Duplicate BAM basenames from different input directories
 - Mismatched chromosome naming, which can cause RNA editing sites to remain despite a completed run
 

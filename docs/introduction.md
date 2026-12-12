@@ -42,7 +42,8 @@ PrismSNV uses a three-stage framework: evidence construction → representation 
    - optional adversarial branch for batch-effect attenuation.
 
 3. **SNV perturbation effect estimation (snv-effect)**
-   - `prismsnv snv_effect`: SNV embeddings and independent sigmoid gates in latent space for conditional perturbation scoring;
+   - `prismsnv snv_effect`: low-rank SNV embeddings projected into the frozen RNA latent space as additive per-cell shifts, trained with the RNA backbone fixed;
+   - counterfactual allele-flip scoring in that space, decoded back to expression;
    - outputs at both cell and cell-type granularity.
 
 ---
@@ -55,15 +56,15 @@ In `prismsnv snv2barcode`, REF-only observations are not naively collapsed to ze
 
 ### 3.2 State-first, perturbation-second strategy
 
-PrismSNV first learns a stable latent representation of cell state from RNA data, then estimates SNV perturbation effects in that space, reducing noise amplification from direct high-dimensional modeling.
+PrismSNV first learns a stable latent representation of cell state from RNA data, then estimates SNV perturbation effects in that space, reducing noise amplification from direct high-dimensional modeling. The RNA backbone stays frozen during SNV modeling.
 
 ### 3.3 Multi-level interpretability
 
 The framework provides latent-contribution ranking and counterfactual effect scores at both cell-level and cell-type-level to prioritize candidate SNVs for biological interpretation.
 
-### 3.4 Context-aware relative perturbation scoring
+### 3.4 Counterfactual perturbation scoring around each cell's own state
 
-PrismSNV measures the relative perturbation strength between SNVs under different cellular backgrounds, keeping the comparison at single-cell resolution rather than collapsing effects into a single bulk-level score.
+For each cell with an observed genotype, PrismSNV flips the allele of one SNV while holding the cell's non-genetic background, RNA batch, and all other loci fixed, then decodes both states with the frozen RNA decoder. The distance between the two decoded profiles is the SNV's effect in that cell. Effects are therefore compared across cells and cell types at single-cell resolution rather than being collapsed into a single bulk-level score.
 
 ---
 

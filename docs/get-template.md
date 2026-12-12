@@ -20,6 +20,8 @@ Use `--force` to overwrite an existing file:
 prismsnv get_template --output train_config.yaml --force
 ```
 
+Templates written by older PrismSNV versions can contain `snv_eff` keys that the current code no longer reads. Regenerate the template and carry over your paths and values; see {doc}`train-snv-eff` for the current keys.
+
 ## 2. Argument Reference
 
 | Argument | Default | Description |

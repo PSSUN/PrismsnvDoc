@@ -10,6 +10,7 @@
 | samtools | 1.10+ | Used by `prismsnv bam2vcf` for filtering/indexing/mpileup |
 | bedtools | 2.29+ | Used to remove known RNA editing sites |
 | Java | 8+ | Required to run VarScan |
+| NVIDIA GPU (CUDA) | Any CUDA-enabled GPU | Required by `prismsnv snv_effect`; the command stops with an error when no CUDA GPU is available |
 
 ### 1.2 Python Environment Setup
 
