@@ -88,6 +88,7 @@ below is a separate operation using the configured INFO field.
 | `prior_scale` | 2.0 | Prior scaling factor from sample frequency |
 | `prior_cap` | 0.95 | Upper bound for variant prior |
 | `neg1_prob_threshold` | `None` | Optional threshold to keep/drop `-1` entries |
+| `neg1_prob_hist_bins` | 60 | Number of bins in the REF-posterior histograms |
 
 ### 3.4 Optional Per-sample Estimation of `p_alt_if_variant`
 
@@ -136,6 +137,10 @@ sites directly; it bypasses automatic per-ALT union selection.
 ---
 
 ## 5. Barcode Input Formats
+
+For both input types, barcode IDs are read as strings. Empty and numeric-only
+identifiers are rejected; use non-numeric identifiers that exactly match the
+BAM `CB` tags.
 
 ### 5.1 Single-cell (`data_type: sc`)
 
