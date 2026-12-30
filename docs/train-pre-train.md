@@ -71,7 +71,7 @@ Section 3). Generate a fresh template with
 | `use_nb` | `true` | Must be `true`; only negative-binomial reconstruction of raw UMI counts is supported |
 | `batch_size` | 256–1024 | Adjust by memory budget |
 | `kl_warmup_epochs` | 20 | Helps stabilize KL term learning |
-| `beta_max` | 1.0–3.0 | Final KL weight reached after warmup; early-stopping patience activates once reached |
+| `beta_max` | 1.0–3.0 | Final KL weight reached after warmup; the early-stopping counter only starts once this weight is reached and, when `lambda_adv` > 0, the adversarial ramp has also finished |
 | `lambda_adv` | 0.0–1.0 | Adversarial strength for batch-effect mitigation |
 | `disc_hidden_dim` | unset | Hidden size of the adversarial discriminator; falls back to `latent_dim` when omitted |
 | `mt_percent` | 15 | Alignment QC: drops cells whose mitochondrial read fraction exceeds this threshold (0–100) |
@@ -112,6 +112,7 @@ Alignment QC note:
 Training dynamics note:
 
 - The KL weight ramps linearly from 0 to `beta_max` over `kl_warmup_epochs`; validation-based early stopping only starts once the full `beta_max` is reached.
+- The early-stopping patience is fixed at 50 epochs and is not a YAML option. Each epoch it compares the validation reconstruction loss plus `beta_max ×` validation KL (the adversarial loss is excluded); training stops after 50 consecutive epochs without a lower value, and the best-validation weights are saved. With the template values (`kl_warmup_epochs: 20`, `lambda_adv: 1.0`, `lambda_adv_warmup_epochs: 10`) counting starts at epoch 20. If training ends before counting ever starts (for example, `num_epochs` is smaller than the warmup length), the final model is saved instead.
 - `mu_activation` only accepts `umi` (raw UMI counts), and `use_nb` must be `true`. Other values are rejected with a config error.
 - `disc_hidden_dim` only takes effect when `lambda_adv` > 0 and `batch_key` has more than one level; when omitted it defaults to `latent_dim`.
 - When `lambda_adv` > 0, the adversarial weight ramps linearly from 0 to `lambda_adv` over `lambda_adv_warmup_epochs` (default 10), and the early-stopping counter also waits for this ramp to finish.
@@ -130,7 +131,7 @@ Additional notes:
 - If `hvg_only=true` and `highly_variable` exists, the pretraining step keeps only the genes flagged as highly variable.
 - `hvg_only` does not switch training to all genes. The alignment step always restricts both datasets to their own top 10,000 highly variable genes and then takes the union of those genes, regardless of this key. Setting `hvg_only: false` only keeps the union genes that are highly variable in one dataset but not in the other; genes outside the union are never trained on.
 - If `batch_key` exists, batch embedding is enabled. With >1 levels, adversarial removal can be enabled too.
-- Learning rate uses warmup + cosine schedule; early stopping is based on validation loss.
+- Learning rate uses warmup (10 epochs, fixed) + cosine schedule; early stopping is based on validation loss (patience 50).
 
 ---
 
