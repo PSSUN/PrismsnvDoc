@@ -44,6 +44,7 @@ pre_train:
     batch_key: batch
     batch_emb_dim: 16
     lambda_adv: 1.0
+    lambda_adv_warmup_epochs: 10
     disc_hidden_dim: 128
 ```
 
@@ -52,7 +53,9 @@ pre_train:
 The example follows the packaged template. Template values are explicit choices
 and can differ from defaults used when keys are omitted: `hvg_only` is `false`
 in the template but defaults to `true` in the CLI, and `lambda_adv` is `1.0` in
-the template but defaults to `0.0` when omitted. Generate a fresh template with
+the template but defaults to `0.0` when omitted. In both cases the aligned gene
+space is the union of highly variable genes (see the note on `hvg_only` in
+Section 3). Generate a fresh template with
 `prismsnv get_template` when updating an older configuration.
 
 - `pre_train.align.pretrain_adata`
@@ -111,6 +114,7 @@ Training dynamics note:
 - The KL weight ramps linearly from 0 to `beta_max` over `kl_warmup_epochs`; validation-based early stopping only starts once the full `beta_max` is reached.
 - `mu_activation` only accepts `umi` (raw UMI counts), and `use_nb` must be `true`. Other values are rejected with a config error.
 - `disc_hidden_dim` only takes effect when `lambda_adv` > 0 and `batch_key` has more than one level; when omitted it defaults to `latent_dim`.
+- When `lambda_adv` > 0, the adversarial weight ramps linearly from 0 to `lambda_adv` over `lambda_adv_warmup_epochs` (default 10), and the early-stopping counter also waits for this ramp to finish.
 
 ---
 
@@ -123,7 +127,8 @@ Training dynamics note:
 
 Additional notes:
 
-- If `hvg_only=true` and `highly_variable` exists, training uses HVGs only.
+- If `hvg_only=true` and `highly_variable` exists, the pretraining step keeps only the genes flagged as highly variable.
+- `hvg_only` does not switch training to all genes. The alignment step always restricts both datasets to their own top 10,000 highly variable genes and then takes the union of those genes, regardless of this key. Setting `hvg_only: false` only keeps the union genes that are highly variable in one dataset but not in the other; genes outside the union are never trained on.
 - If `batch_key` exists, batch embedding is enabled. With >1 levels, adversarial removal can be enabled too.
 - Learning rate uses warmup + cosine schedule; early stopping is based on validation loss.
 

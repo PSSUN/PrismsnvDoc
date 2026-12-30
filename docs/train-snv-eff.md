@@ -91,13 +91,18 @@ If present, the score export will try to carry through annotation fields such as
 | `snv_l2_lambda` | Weight of the L2 ridge penalty on the projected latent shift vector of every SNV; larger values shrink SNV effects toward zero | Template 1.0; must be a finite number ≥ 0, and 0 disables the penalty |
 | `n_basal_clusters` | Number of coarse macro-lineage clusters used with RNA batch labels to define basal cell-state groups; basal targets and ALT fractions are estimated within these groups on training cells | Template and default 5; must be an integer ≥ 1. Use 1 for one basal group per RNA batch. The effective count is capped by the number of training cells |
 | `batch_size_train` | Number of cells per training step | Adjust by memory budget |
-| `num_epochs` | Maximum number of training epochs; validation-based early stopping usually ends training earlier | Template 100 |
+| `num_epochs` | Maximum number of training epochs. Early stopping can only trigger inside the last 15% of these epochs, so with the template value of 100 it never fires and training always runs for the full 100 epochs | Template 100 |
 | `latent_dim` | Width of the RNA latent space shared with the backbone | Keep equal to `pre_train.training.latent_dim`; otherwise the encoder mean/variance heads and the decoder input layer are not transferred from the backbone |
 | `snv_emb_dim` | Width of each SNV's low-rank embedding; a bias-free linear layer projects it into the RNA latent space | Template 16; must match between training and evaluation |
 | `device` | Torch device used for training and scoring | Template `cuda` |
 
-The learning rate, validation fraction, and early-stopping patience are fixed
-in the code and are not YAML options.
+The learning rate, validation fraction, early-stopping patience (25), the epoch
+at which patience counting starts (85% of `num_epochs`), and the relative
+improvement tolerance (`1e-5`) are fixed in the code and are not YAML options.
+`num_epochs` is the only key that changes when counting starts: with the
+template value of 100, counting starts at epoch 85 and cannot accumulate 25 bad
+epochs, so early stopping never triggers; it becomes possible only when
+`num_epochs` is at least 160.
 
 ### 2.4 Keys That No Longer Apply
 
@@ -140,7 +145,7 @@ the cell's allele coefficient.
 3. **Basal target.** Within each basal group, a linear fit of `z_obs` on log-UMI is estimated from training cells. The regression target is `z_obs` minus the group mean and the log-UMI-dependent component. Groups with fewer than 20 training cells fall back to their RNA batch's mean, log-UMI mean, and slope. All estimates are fitted on training cells only.
 4. **Allele coefficients.** Genotypes `+1` and `-1` are replaced by centered coefficients: `+1` becomes `+2 (1 - p)` and `-1` becomes `-2 p`, where `p` is the ALT fraction for that SNV in the cell's basal group, estimated on training cells only. A batch-level ALT fraction is used as fallback. A full `+1` ↔ `-1` flip always has magnitude 2.
 5. **Loss.** Mean over cells of the squared L2 distance between the predicted and target latent shifts, plus `snv_l2_lambda` times the summed squared norms of all projected SNV vectors (ridge penalty).
-6. **Optimization.** AdamW with learning rate `2e-3` and no weight decay, gradient clipping at norm 5.0, and a cosine learning-rate schedule. About 10% of the cells of each RNA batch are held out for validation (batch-stratified). Training stops after 25 consecutive epochs without a validation-MSE gain of at least `1e-4`, and the best-validation weights are restored.
+6. **Optimization.** AdamW with learning rate `2e-3` and no weight decay, gradient clipping at norm 5.0, and a cosine learning-rate schedule. About 10% of the cells of each RNA batch are held out for validation (batch-stratified). The best-validation weights are always tracked and restored at the end. Early stopping works in two phases: before epoch `max(1, round(0.85 * num_epochs))` no patience is counted and only the best validation MSE is recorded; from that epoch on, an epoch counts as "bad" unless the validation MSE drops below the best value by a relative margin of `1e-5`, and training stops after 25 consecutive bad epochs. With the template `num_epochs: 100`, counting starts at epoch 85, so the 25-epoch patience cannot be reached and training runs for the full 100 epochs.
 
 Only `snv_embedding` and `snv_proj` receive gradients.
 
