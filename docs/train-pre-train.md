@@ -71,7 +71,7 @@ Section 3). Generate a fresh template with
 | `use_nb` | `true` | Must be `true`; only negative-binomial reconstruction of raw UMI counts is supported |
 | `batch_size` | 256–1024 | Adjust by memory budget |
 | `kl_warmup_epochs` | 20 | Helps stabilize KL term learning |
-| `beta_max` | 1.0–3.0 | Final KL weight reached after warmup; the early-stopping counter only starts once this weight is reached and, when `lambda_adv` > 0, the adversarial ramp has also finished |
+| `beta_max` | 3.0 (2.0–4.0) | Final KL weight reached after warmup (default `3.0`); the early-stopping counter only starts once this weight is reached and, when `lambda_adv` > 0, the adversarial ramp has also finished |
 | `lambda_adv` | 0.0–1.0 | Adversarial strength for batch-effect mitigation |
 | `disc_hidden_dim` | unset | Hidden size of the adversarial discriminator; falls back to `latent_dim` when omitted |
 | `mt_percent` | 15 | Alignment QC: drops cells whose mitochondrial read fraction exceeds this threshold (0–100) |
