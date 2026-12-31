@@ -51,10 +51,6 @@ Full command sequence from template generation to SNV scoring, with per-step che
 - **Already know the workflow?** Jump straight to {doc}`Step 0: Get Config Template <get-template>`, Step 1 ({doc}`BAM-to-VCF <preprocess-bam2vcf>`, {doc}`SNV-to-Barcode <preprocess-snv2barcode>`), or Step 2 ({doc}`Pretrain <train-pre-train>`, {doc}`SNV Effect <train-snv-eff>`).
 - **Reference:** {doc}`Outputs and FAQ <outputs-and-faq>` for file purposes and common errors.
 
----
-
-These pages describe the current PrismSNV 0.1.0 source checkout (reviewed on 2026-12-31), which requires Python 3.12+ and bundles VarScan v2.4.6. Changes in the checkout may precede a published release with the same package version.
-
 :::{toctree}
 :hidden:
 :maxdepth: 2
