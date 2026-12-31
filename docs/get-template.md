@@ -2,7 +2,7 @@
 
 `prismsnv get_template` writes a `train_config.yaml` template into the current directory (or a specified path). Run this before configuring `prismsnv pre_train` and `prismsnv snv_effect`.
 
-## 1. Run Command
+## Run Command
 
 ```bash
 prismsnv get_template
@@ -22,14 +22,14 @@ prismsnv get_template --output train_config.yaml --force
 
 Templates written by older PrismSNV versions can contain `snv_eff` keys that the current code no longer reads. Regenerate the template and carry over your paths and values; see {doc}`train-snv-eff` for the current keys.
 
-## 2. Argument Reference
+## Argument Reference
 
 | Argument | Default | Description |
 |---|---|---|
 | `-o` / `--output` | `train_config.yaml` | Destination path for the generated template |
 | `--force` | off | Overwrite the destination file if it already exists |
 
-## 3. Next Steps
+## Next Steps
 
 After generating the template, fill in the paths and parameters, then run:
 

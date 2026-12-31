@@ -10,7 +10,7 @@ The `samtools mpileup` output is streamed directly into VarScan. No
 intermediate `.mpileup` file is written, and the VCF is published only after
 both stages succeed.
 
-## 1. Command and Arguments
+## Command and Arguments
 
 ```bash
 prismsnv bam2vcf \
@@ -51,7 +51,7 @@ environment. Bundling the JAR does not remove the Java requirement.
 
 ---
 
-## 2. Per-sample Processing Steps
+## Per-sample Processing Steps
 
 1. `samtools view -F 1804 -q 20` filters BAM reads.
 2. `samtools index` creates index for the filtered BAM.
@@ -70,7 +70,7 @@ environment. Bundling the JAR does not remove the Java requirement.
 
 ---
 
-## 3. Parallelization and Performance Notes
+## Parallelization and Performance Notes
 
 The script uses two levels of parallelism:
 
@@ -84,7 +84,7 @@ Practical guidance:
 
 ---
 
-## 4. Built-in Input Validation
+## Built-in Input Validation
 
 Before execution, the script checks:
 
@@ -100,7 +100,7 @@ non-`chr*` differences; it does not validate all contigs or stop the run.
 
 ---
 
-## 5. Output Naming (Per Sample)
+## Output Naming (Per Sample)
 
 - `{sample}.f1804q20.bam`
 - `{sample}.f1804q20.bam.bai`
@@ -117,7 +117,7 @@ change so that stale results are not reused.
 
 ---
 
-## 6. Common Failure Cases
+## Common Failure Cases
 
 - Missing or unreadable reference `.fai`
 - An unreadable BAM index, or failure to create a missing index (for example, a read-only BAM directory)

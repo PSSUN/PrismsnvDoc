@@ -1,6 +1,6 @@
 # End-to-End Execution Example
 
-## 1. End-to-End Commands
+## End-to-End Commands
 
 ```bash
 # Step 0: Generate config template
@@ -29,7 +29,7 @@ prismsnv snv_effect -y /path/to/train_config.yaml
 # For multi-GPU: prismsnv snv_effect --n_gpu 4 -y /path/to/train_config.yaml
 ```
 
-## 2. Checkpoints After Each Step
+## Checkpoints After Each Step
 
 ### After Step 1
 
@@ -44,7 +44,7 @@ prismsnv snv_effect -y /path/to/train_config.yaml
 - Expected training sidecars: `snv_perturbation_model.pt.snvs.npy` and `snv_perturbation_model.pt.final_snvs.npy`
 - Expected output: latent-contribution/score CSV files (historical `top_snv_attention*.csv` filenames are retained)
 
-## 3. Common Bottlenecks
+## Common Bottlenecks
 
 - Step 1 is slow: usually large BAM files or storage I/O bottlenecks; reduce `OUTER_JOBS` first.
 - Step 1 is also where a very large SNV union or overly aggressive `threads` in `prismsnv snv2barcode` can slow the run down.

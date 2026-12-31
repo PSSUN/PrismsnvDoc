@@ -1,4 +1,27 @@
-:root {
-  --sy-c-link: #5b5bd6;
-  --sy-c-link-hover: #3f3fb4;
+/* Keep brand text next to the logo icon (Shibuya hides it by default when an image is present). */
+.sy-head-brand img + strong {
+  display: inline;
+}
+
+.landing-lead p {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  max-width: 52rem;
+}
+
+.pipeline-strip {
+  margin: 1.5rem 0 2rem;
+}
+
+.pipeline-strip p {
+  margin: 0;
+  font-weight: 600;
+  color: var(--sy-c-heading);
+}
+
+/* Improve inline-code legibility on dark backgrounds. */
+.dark .yue li > code,
+.dark .yue p > code {
+  color: #b4c5ff;
+  background-color: rgba(129, 140, 248, 0.16);
 }

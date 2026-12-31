@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Contact
 
 For any questions, please contact:

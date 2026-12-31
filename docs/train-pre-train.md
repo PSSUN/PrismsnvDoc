@@ -2,7 +2,7 @@
 
 `prismsnv pre_train` builds the RNA backbone and writes encoder-derived latent representations into the finetuning dataset used by `prismsnv snv_effect`.
 
-## 1. Run Command
+## Run Command
 
 ```bash
 prismsnv pre_train -y /path/to/train_config.yaml
@@ -16,7 +16,7 @@ prismsnv pre_train /path/to/train_config.yaml
 
 ---
 
-## 2. Key YAML Fields
+## Key YAML Fields
 
 ```yaml
 result_folder: ./snv_result
@@ -48,21 +48,21 @@ pre_train:
     disc_hidden_dim: 128
 ```
 
-### 2.1 Required Fields
+### Required Fields
 
 The example follows the packaged template. Template values are explicit choices
 and can differ from defaults used when keys are omitted: `hvg_only` is `false`
 in the template but defaults to `true` in the CLI, and `lambda_adv` is `1.0` in
 the template but defaults to `0.0` when omitted. In both cases the aligned gene
 space is the union of highly variable genes (see the note on `hvg_only` in
-Section 3). Generate a fresh template with
+{ref}`Internal Stages <internal-stages>`). Generate a fresh template with
 `prismsnv get_template` when updating an older configuration.
 
 - `pre_train.align.pretrain_adata`
 - `pre_train.align.finetune_adata`
 - `pre_train.training.num_epochs`
 
-### 2.2 Common Parameter Recommendations
+### Common Parameter Recommendations
 
 | Parameter | Typical Start | Notes |
 |---|---|---|
@@ -76,7 +76,7 @@ Section 3). Generate a fresh template with
 | `disc_hidden_dim` | unset | Hidden size of the adversarial discriminator; falls back to `latent_dim` when omitted |
 | `mt_percent` | 15 | Alignment QC: drops cells whose mitochondrial read fraction exceeds this threshold (0–100) |
 
-### 2.3 Note
+### Note
 
 For pretraining, batch metadata must be stored in:
 
@@ -119,7 +119,8 @@ Training dynamics note:
 
 ---
 
-## 3. Internal Stages
+(internal-stages)=
+## Internal Stages
 
 1. Align gene space between pretrain and finetune RNA datasets, removing cells above the `mt_percent` mitochondrial threshold (and doublets, if `remove_scrublet: true`).
 2. Train `RNAOnlyBackbone` (VAE with NB reconstruction and optional adversarial branch).
@@ -135,7 +136,7 @@ Additional notes:
 
 ---
 
-## 4. Outputs and Downstream Handoff
+## Outputs and Downstream Handoff
 
 - `pretrain_aligned.h5ad`
 - `finetune_aligned.h5ad`
@@ -149,7 +150,7 @@ Downstream usage:
 
 ---
 
-## 5. Post-run Checks
+## Post-run Checks
 
 At minimum, verify:
 

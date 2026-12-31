@@ -14,7 +14,7 @@ Figure 1. PrismSNV workflow overview. The pipeline consists of SNV evidence cons
 
 ---
 
-## 1. Background and Challenges
+## Background and Challenges
 
 Typical analyses can separately obtain:
 
@@ -29,7 +29,7 @@ The main challenge is not obtaining either layer alone, but linking them at sing
 
 ---
 
-## 2. Methodological Framework
+## Methodological Framework
 
 PrismSNV uses a three-stage framework: evidence construction → representation learning → perturbation scoring.
 
@@ -48,27 +48,27 @@ PrismSNV uses a three-stage framework: evidence construction → representation 
 
 ---
 
-## 3. Methodological Characteristics
+## Methodological Characteristics
 
-### 3.1 Probabilistic treatment of missing ALT support
+### Probabilistic treatment of missing ALT support
 
 In `prismsnv snv2barcode`, REF-only observations are not naively collapsed to zero. Instead, posterior probabilities are computed from priors and read counts, and retained as `-1` evidence when criteria are satisfied.
 
-### 3.2 State-first, perturbation-second strategy
+### State-first, perturbation-second strategy
 
 PrismSNV first learns a stable latent representation of cell state from RNA data, then estimates SNV perturbation effects in that space, reducing noise amplification from direct high-dimensional modeling. The RNA backbone stays frozen during SNV modeling.
 
-### 3.3 Multi-level interpretability
+### Multi-level interpretability
 
 The framework provides latent-contribution ranking and counterfactual effect scores at both cell-level and cell-type-level to prioritize candidate SNVs for biological interpretation.
 
-### 3.4 Counterfactual perturbation scoring around each cell's own state
+### Counterfactual perturbation scoring around each cell's own state
 
 For each cell with an observed genotype, PrismSNV flips the allele of one SNV while holding the cell's non-genetic background, RNA batch, and all other loci fixed, then decodes both states with the frozen RNA decoder. The distance between the two decoded profiles is the SNV's effect in that cell. Effects are therefore compared across cells and cell types at single-cell resolution rather than being collapsed into a single bulk-level score.
 
 ---
 
-## 4. Intended Use Cases
+## Intended Use Cases
 
 This method is intended for settings where:
 

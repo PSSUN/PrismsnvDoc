@@ -1,8 +1,8 @@
 # Getting Started
 
-## 1. Environment Requirements
+## Environment Requirements
 
-### 1.1 Recommended Software Versions
+### Recommended Software Versions
 
 | Component | Recommended Version | Notes |
 |---|---|---|
@@ -12,7 +12,7 @@
 | Java | 8+ | Required to run VarScan |
 | NVIDIA GPU (CUDA) | Any CUDA-enabled GPU | Required by `prismsnv snv_effect`; the command stops with an error when no CUDA GPU is available |
 
-### 1.2 Python Environment Setup
+### Python Environment Setup
 
 ```bash
 conda create -n prismsnv python=3.12 -y
@@ -49,7 +49,7 @@ After installation, confirm that the package command is available:
 prismsnv --help
 ```
 
-### 1.3 External Tool Sanity Check
+### External Tool Sanity Check
 
 ```bash
 samtools --version
@@ -61,11 +61,11 @@ Proceed once these commands return version information.
 
 ---
 
-## 2. Required Inputs
+## Required Inputs
 
 The full workflow uses two groups of inputs.
 
-### 2.1 Preprocessing Inputs
+### Preprocessing Inputs
 
 | Input | Purpose | Required |
 |---|---|---|
@@ -75,7 +75,7 @@ The full workflow uses two groups of inputs.
 | sample-level VCF | SNV source for `prismsnv snv2barcode` | Yes |
 | barcode file | Build barcode×SNV matrix | Yes |
 
-### 2.2 Training Inputs
+### Training Inputs
 
 | Input | Source | Required |
 |---|---|---|
@@ -96,7 +96,7 @@ Important for pretraining batch-aware behavior:
 
 ---
 
-## 3. Recommended Directory Layout
+## Recommended Directory Layout
 
 ```text
 project-root/
@@ -111,7 +111,7 @@ project-root/
 
 ---
 
-## 4. Minimal Execution Order
+## Minimal Execution Order
 
 ```bash
 # Step 0: Generate and fill in the training config template
@@ -146,7 +146,7 @@ Java, samtools, and bedtools in the same environment.
 
 ---
 
-## 5. Pre-run Checklist
+## Pre-run Checklist
 
 - The reference FASTA has a readable `.fai` index; create it with `samtools faidx reference.fa` if needed
 - Input BAM indexes are readable (`.bai` or `.csi`); if absent, the BAM directory must be writable so `bam2vcf` can create an index

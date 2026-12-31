@@ -3,7 +3,7 @@
 `prismsnv snv_effect` trains the SNV perturbation model on top of a frozen,
 pretrained RNA backbone and exports ranking/scoring outputs.
 
-## 1. Run Command
+## Run Command
 
 ```bash
 prismsnv snv_effect -y /path/to/train_config.yaml
@@ -20,7 +20,7 @@ A CUDA GPU is required: the command stops with an error when
 
 ---
 
-## 2. Key YAML Fields
+## Key YAML Fields
 
 ```yaml
 result_folder: ./snv_result
@@ -46,7 +46,7 @@ snv_eff:
   batch_key: sample
 ```
 
-### 2.1 Required Fields
+### Required Fields
 
 Numeric values follow the packaged template. Omitted keys fall back to CLI
 defaults, which can differ from the template: `min_cnt` defaults to 100
@@ -70,7 +70,7 @@ Recommended content patterns:
 
 If present, the score export will try to carry through annotation fields such as `Func.refGene*`, `Gene.refGene*`, `GeneDetail.refGene*`, `ExonicFunc.refGene*`, `CLNDN`, `CLNALLELEID`, and `CLNSIG`.
 
-### 2.2 Common Parameter Guidance
+### Common Parameter Guidance
 
 "Observed" below means a non-zero entry in the SNV matrix: `1` (ALT support) or `-1` (retained REF evidence).
 
@@ -84,7 +84,7 @@ If present, the score export will try to carry through annotation fields such as
 | `cluster_resolution` | Leiden clustering resolution used to group cells into cell types | Raise for more, smaller clusters; lower for fewer, larger clusters |
 | `batch_key` | `obs` column of the SNV AnnData holding the sample label (default `sample`), used by the cell-type co-occurrence de-duplication; if the column is absent, that de-duplication step is skipped | Keep the column written by `prismsnv snv2barcode` |
 
-### 2.3 Training-Control Fields
+### Training-Control Fields
 
 | Parameter | Role | Tuning Advice |
 |---|---|---|
@@ -104,7 +104,7 @@ template value of 100, counting starts at epoch 85 and cannot accumulate 25 bad
 epochs, so early stopping never triggers; it becomes possible only when
 `num_epochs` is at least 160.
 
-### 2.4 Keys That No Longer Apply
+### Keys That No Longer Apply
 
 The following `snv_eff` keys were removed from the template. An older YAML that still contains them is handled like this:
 
@@ -116,7 +116,7 @@ Regenerate the template with `prismsnv get_template` and carry over your paths a
 
 ---
 
-## 3. Internal Stages
+## Internal Stages
 
 1. Load and filter SNV matrix (`min_cnt`) and retain standard chromosomes; `n_top` only controls the top-SNV diagnostic stacked-bar plot.
 2. Build `SNVPerturbationModel`: an RNA encoder and decoder, plus a low-rank SNV embedding and a bias-free projection into the RNA latent space.
@@ -186,7 +186,7 @@ outputs in `result_folder`, potentially overwriting earlier scoring results.
 
 ---
 
-## 4. Distributed Execution Notes
+## Distributed Execution Notes
 
 Pass `--n_gpu <N>` (where N > 1) to have the CLI automatically re-launch itself under `torchrun --standalone --nproc_per_node=N`. No manual `torchrun` invocation is needed. If the process is already running under a distributed launcher (i.e., `WORLD_SIZE > 1` or `LOCAL_RANK` is set), `--n_gpu` is ignored and the existing environment is used.
 
@@ -198,7 +198,7 @@ Behavior highlights:
 
 ---
 
-## 5. Main Outputs
+## Main Outputs
 
 - `snv_perturbation_model.pt`
 - `snv_perturbation_model.pt.snvs.npy` (ordered model input SNVs; training mode)
@@ -223,7 +223,7 @@ allele-flipped states. See {doc}`outputs-and-faq` for the current columns.
 
 ---
 
-## 6. Post-run Checks
+## Post-run Checks
 
 At minimum, verify:
 

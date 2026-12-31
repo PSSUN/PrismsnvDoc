@@ -2,7 +2,7 @@
 
 `prismsnv snv2barcode` converts sample-level SNV evidence into barcode×SNV `AnnData` matrices and produces a merged matrix for training.
 
-## 1. Run Command
+## Run Command
 
 ```bash
 prismsnv snv2barcode /path/to/snv2barcode_config.yaml
@@ -10,7 +10,7 @@ prismsnv snv2barcode /path/to/snv2barcode_config.yaml
 
 ---
 
-## 2. Configuration Template
+## Configuration Template
 
 ```yaml
 settings:
@@ -44,11 +44,11 @@ file_paths:
 
 ---
 
-## 3. `settings` Reference
+## `settings` Reference
 
 If you do not have a specific reason to tune these parameters, it is recommended to keep the default settings unchanged.
 
-### 3.1 Core Runtime Parameters
+### Core Runtime Parameters
 
 | Parameter | Default | Description |
 |---|---|---|
@@ -71,14 +71,14 @@ any ALT passes; automatic union construction then splits the ALT alleles and
 applies the threshold to each allele independently. Population AF filtering
 below is a separate operation using the configured INFO field.
 
-### 3.2 Pileup Quality Filters
+### Pileup Quality Filters
 
 | Parameter | Default | Description |
 |---|---|---|
 | `pileup_base_quality_min` | 20 | Excludes bases below this quality |
 | `pileup_mapping_quality_min` | 20 | Excludes reads below this mapping quality |
 
-### 3.3 Posterior Modeling Parameters
+### Posterior Modeling Parameters
 
 | Parameter | Default | Description |
 |---|---|---|
@@ -90,7 +90,7 @@ below is a separate operation using the configured INFO field.
 | `neg1_prob_threshold` | `None` | Optional threshold to keep/drop `-1` entries |
 | `neg1_prob_hist_bins` | 60 | Number of bins in the REF-posterior histograms |
 
-### 3.4 Optional Per-sample Estimation of `p_alt_if_variant`
+### Optional Per-sample Estimation of `p_alt_if_variant`
 
 | Parameter | Default | Description |
 |---|---|---|
@@ -100,7 +100,7 @@ below is a separate operation using the configured INFO field.
 | `p_estimation_min_observations` | 25 | Minimum observations required to estimate |
 | `p_estimation_min_snvs` | 5 | Minimum SNVs required to estimate |
 
-### 3.5 Optional Population AF Filtering
+### Optional Population AF Filtering
 
 | Parameter | Default | Description |
 |---|---|---|
@@ -111,9 +111,9 @@ below is a separate operation using the configured INFO field.
 
 ---
 
-## 4. `samples` and `file_paths`
+## `samples` and `file_paths`
 
-### 4.1 `samples`
+### `samples`
 
 Each sample must provide:
 
@@ -125,7 +125,7 @@ If `af_filter_enabled: true`, each sample must also provide:
 
 - `annotated_vcf`
 
-### 4.2 `file_paths.snv_union`
+### `file_paths.snv_union`
 
 - `auto`: build `SNV_union.tsv` from filtered per-sample VCF files.
 - custom path: use external SNV union file (frequency annotations are missing).
@@ -136,24 +136,24 @@ sites directly; it bypasses automatic per-ALT union selection.
 
 ---
 
-## 5. Barcode Input Formats
+## Barcode Input Formats
 
 For both input types, barcode IDs are read as strings. Empty and numeric-only
 identifiers are rejected; use non-numeric identifiers that exactly match the
 BAM `CB` tags.
 
-### 5.1 Single-cell (`data_type: sc`)
+### Single-cell (`data_type: sc`)
 
 - Headerless, one-column barcode file.
 
-### 5.2 Spatial (`data_type: spatial`)
+### Spatial (`data_type: spatial`)
 
 - Headerless CSV with six columns: `barcode, in_tissue, x, y, px, py`
 - Only rows with `in_tissue == 1` are used.
 
 ---
 
-## 6. Internal Processing Stages
+## Internal Processing Stages
 
 1. Filter per-sample VCF records by `percentage`.
 2. Build or load `SNV_union.tsv`.
@@ -172,7 +172,7 @@ Additional behavior:
 
 ---
 
-## 7. Main Outputs
+## Main Outputs
 
 Per-sample directory:
 
@@ -207,7 +207,7 @@ the population-filtered matrix, explicitly set `snv_eff.adata_snv` to
 
 ---
 
-## 8. Matrix Semantics
+## Matrix Semantics
 
 In per-sample and merged matrices:
 
@@ -221,13 +221,13 @@ In per-sample and merged matrices:
 
 ---
 
-## 9. Common Errors and Debugging
+## Common Errors and Debugging
 
-### 9.1 Missing Files
+### Missing Files
 
 The script validates required files up front and raises `FileNotFoundError` with details.
 
-### 9.2 Invalid Parameters
+### Invalid Parameters
 
 Validation includes:
 
@@ -236,13 +236,13 @@ Validation includes:
 - `af_max` must be non-negative
 - `neg1_prob_threshold` (if set) must be in `[0, 1]`
 
-### 9.3 Missing AF Field in Annotated VCF
+### Missing AF Field in Annotated VCF
 
 If `af_filter_enabled=true` and `af_field` is absent in VCF INFO, a `KeyError` is raised.
 
 Recommendation: validate with one sample first, then scale up.
 
-### 9.4 Reusing Outputs After a Configuration or Version Change
+### Reusing Outputs After a Configuration or Version Change
 
 Several intermediate files and per-sample matrices are reused based on file
 existence, without validating their inputs or parameters. Use a fresh
